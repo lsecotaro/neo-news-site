@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="news-api-base" content="https://api.leosecotaro.com.ar/api/news">
   <meta name="theme-color" content="#030a05">
   <meta name="description" content="Neo News: noticias de Argentina, finanzas, dólar e inteligencia artificial.">
   <link rel="icon" type="image/svg+xml" href="static/favicon.svg">
@@ -22,12 +23,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="static/style.css">
-  <link rel="stylesheet" href="static/navigation.css">
-  <link rel="stylesheet" href="static/weather.css">
-  <link rel="stylesheet" href="static/boca.css">
-  <link rel="stylesheet" href="static/brand-icons.css">
-  <script src="static/app.js" defer></script>
+  <link rel="stylesheet" href="static/style.css?v=c2cd551873e1">
+  <link rel="stylesheet" href="static/navigation.css?v=c2cd551873e1">
+  <link rel="stylesheet" href="static/weather.css?v=c2cd551873e1">
+  <link rel="stylesheet" href="static/boca.css?v=c2cd551873e1">
+  <link rel="stylesheet" href="static/brand-icons.css?v=c2cd551873e1">
+  <script src="static/app.js?v=c2cd551873e1" defer></script>
+  <script src="static/dashboard.js?v=c2cd551873e1" defer></script>
 </head>
 <body>
   <div class="matrix-rain" aria-hidden="true"></div>
@@ -37,15 +39,13 @@
         <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v14H4z"/><path d="M17 8h3v10a1 1 0 0 1-1 1h-2"/><path d="M7 9h7M7 12h7M7 15h4"/></svg></span>
         <span><b>NEO</b> NEWS</span>
       </a>
-      
-      <div class="header-weather" aria-label="Clima en Zelaya, Buenos Aires">
-        <span class="header-weather-icon" aria-hidden="true">☀</span>
-        <strong>31°</strong>
-        <span class="header-weather-condition">DESPEJADO</span>
-        <span class="header-weather-location">ZELAYA, BUENOS AIRES</span>
+      <div class="header-weather" hidden aria-label="Clima">
+        <span class="header-weather-icon" aria-hidden="true">·</span>
+        <strong>—°</strong>
+        <span class="header-weather-condition"></span>
+        <span class="header-weather-location"></span>
       </div>
       <time class="header-date" id="header-date"></time>
-      
     </div>
     <nav class="nav-actions" aria-label="Navegación principal">
       <a href="#top">PORTADA</a>
@@ -65,9 +65,11 @@
     <div class="terminal-top"><span></span><span></span><span></span><b>neo@news:~</b></div>
     <div class="terminal-body">
       <p>&gt; conectando fuentes<span class="blink">_</span></p>
-      <p>&gt; actualizado: <time id="updated-at" data-local-datetime="2026-11-27T15:59:29.738007-03:00" datetime="2026-11-27T15:59:29.738007-03:00">27/11 · 15:59</time></p>
-      <p>&gt; próxima señal: <time id="next-update-at" data-local-datetime="2026-11-27T16:17:00-03:00" datetime="2026-11-27T16:17:00-03:00">27/11 · 16:17</time> <small class="schedule-estimate">ESTIMADA</small></p>
-      <p>&gt; estado: <strong>ACTIVO</strong></p>
+      <p>&gt; actualizado: <time id="updated-at">—</time></p>
+      <p>&gt; próxima señal: <time id="next-update-at">—</time></p>
+      <p>&gt; estado: <strong id="refresh-state">CONECTANDO</strong></p>
+      <button type="button" id="refresh-now" class="ghost-button">ACTUALIZAR AHORA</button>
+      <p id="refresh-message" role="status" aria-live="polite"></p>
     </div>
   </div>
 </section>
@@ -85,38 +87,16 @@
 </section>
 <section class="ticker" aria-label="Cotizaciones del dólar">
   <div class="section-label"><span>02</span> DÓLAR AHORA</div>
-  <div class="quote-strip">
+  <div class="quote-strip" id="quotes">
     
-      <article class="quote">
-        <p>Oficial</p>
-        <div><span>COMPRA <b>$1,575.00</b></span><span>VENTA <b>$1,625.00</b></span></div>
-      </article>
-    
-      <article class="quote">
-        <p>Blue</p>
-        <div><span>COMPRA <b>$1,675.00</b></span><span>VENTA <b>$1,695.00</b></span></div>
-      </article>
-    
-      <article class="quote">
-        <p>Dólar MEP</p>
-        <div><span>COMPRA <b>$1,660.50</b></span><span>VENTA <b>$1,663.00</b></span></div>
-      </article>
-    
-      <article class="quote">
-        <p>Dólar CCL</p>
-        <div><span>COMPRA <b>$1,753.70</b></span><span>VENTA <b>$1,754.50</b></span></div>
-      </article>
-    
-      <article class="quote">
-        <p>Cripto</p>
-        <div><span>COMPRA <b>$1,749.51</b></span><span>VENTA <b>$1,753.10</b></span></div>
-      </article>
+      <p class="empty">No se pudo establecer conexión con las cotizaciones.</p>
     
   </div>
 </section>
 
 
 
+<div id="news-categories">
 
 <section class="news-section" id="argentina">
   <div class="section-heading">
@@ -125,125 +105,7 @@
   </div>
   <div class="news-grid">
     
-    <article class="news-card featured">
-      
-      <div class="card-content">
-        <p class="meta"><span>La Nación</span> 27.11 · 18:59</p>
-        <h3><a href="https://www.lanacion.com.ar/deportes/automovilismo/franco-colapinto-en-el-gran-premio-de-qatar-de-formula-1-en-vivo-nid27112026-2/" target="_blank" rel="noopener noreferrer">Colapinto, 15°. Accidentado segundo ensayo en Qatar: Gasly destrozó su auto, hubo dos banderas rojas y Antonelli fue imparable</a></h3>
-        
-        <a class="read-more" href="https://www.lanacion.com.ar/deportes/automovilismo/franco-colapinto-en-el-gran-premio-de-qatar-de-formula-1-en-vivo-nid27112026-2/" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
-    
-    <article class="news-card ">
-      <div class="image-wrap"><img src="https://www.infobae.com/resizer/v2/OS36ZC5DPNAD7CXSOIFIQITN6I.jpg?auth=63470b12f469c2fea3969f66897ed61e4284cf7de02683ed614d59e84e8e90c6&amp;smart=true&amp;width=350&amp;height=197&amp;quality=85" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></div>
-      <div class="card-content">
-        <p class="meta"><span>Infobae</span> 27.11 · 18:59</p>
-        <h3><a href="https://www.infobae.com/economia/finanzas-y-negocios/2026/11/27/wall-street-se-encamina-a-un-alza-semanal-gracias-a-la-recuperacion-de-las-acciones-de-inteligencia-artificial/" target="_blank" rel="noopener noreferrer">Wall Street se encamina a un alza semanal gracias a la recuperación de las acciones de inteligencia artificial</a></h3>
-        
-        <a class="read-more" href="https://www.infobae.com/economia/finanzas-y-negocios/2026/11/27/wall-street-se-encamina-a-un-alza-semanal-gracias-a-la-recuperacion-de-las-acciones-de-inteligencia-artificial/" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
-    
-    <article class="news-card ">
-      <div class="image-wrap"><img src="https://www.clarin.com/img/2026/11/27/Y9Ah-oL5c_1200x630__1.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></div>
-      <div class="card-content">
-        <p class="meta"><span>Clarín</span> 27.11 · 17:53</p>
-        <h3><a href="https://www.clarin.com/sociedad/murio-veruschka-supermodelo-desafio-convenciones-moda-convirtio-icono-anos-60_0_hy29RRMVL6.html" target="_blank" rel="noopener noreferrer">Murió Veruschka, la supermodelo que desafió las convenciones de la moda y se convirtió en un ícono de los años 60</a></h3>
-        <p class="summary">Vera von Lehndorff tenía 87 años. Fue musa de grandes fotógrafos, trabajó con Salvador Dalí y dejó su huella en el cine con una escena inolvidable de Blow-Up. Hija de un aristócrata ejecutado por conspirar contra Hitler, sobrevivió a un cam</p>
-        <a class="read-more" href="https://www.clarin.com/sociedad/murio-veruschka-supermodelo-desafio-convenciones-moda-convirtio-icono-anos-60_0_hy29RRMVL6.html" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
-    
-    <article class="news-card ">
-      <div class="image-wrap"><img src="https://media.ambito.com/p/fbd32e238541325f03abaeb90e0fdae5/adjuntos/239/imagenes/042/806/0042806601/1200x675/smart/aumentos-2.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></div>
-      <div class="card-content">
-        <p class="meta"><span>Ámbito</span> 27.11 · 18:27</p>
-        <h3><a href="https://www.ambito.com/economia/diciembre-llega-aumentos-colectivos-alquileres-prepagas-y-servicios-cuanto-impacta-el-bolsillo-n6349264" target="_blank" rel="noopener noreferrer">Diciembre llega con aumentos en colectivos, alquileres, prepagas y servicios: cuánto impacta en el bolsillo</a></h3>
-        <p class="summary">El Estado y las empresas ya definieron los incrementos de tarifas y servicios clave para el último mes del año. Los nuevos montos entrarán en vigencia el próximo martes.</p>
-        <a class="read-more" href="https://www.ambito.com/economia/diciembre-llega-aumentos-colectivos-alquileres-prepagas-y-servicios-cuanto-impacta-el-bolsillo-n6349264" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
-    
-    <article class="news-card ">
-      <div class="image-wrap"><img src="https://www.lanacion.com.ar/resizer/v2/el-riesgo-pais-cae-mas-de-120-unidades-y-se-ubica-F7ZSGDHLKBBPPPL6GQVDU3O6OI.jpg?auth=8de46b7f902639da589c167f2d55503f52dbfe6d0c72c5039e5614d55d347230&amp;width=302&amp;height=201&amp;quality=70&amp;smart=true" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></div>
-      <div class="card-content">
-        <p class="meta"><span>La Nación</span> 27.11 · 18:59</p>
-        <h3><a href="https://www.lanacion.com.ar/economia/el-riesgo-pais-cae-por-debajo-de-los-1000-puntos-y-el-dolar-vuelve-a-bajar-nid27112026/" target="_blank" rel="noopener noreferrer">Mercados. El riesgo país cae por debajo de los 1000 puntos</a></h3>
-        
-        <a class="read-more" href="https://www.lanacion.com.ar/economia/el-riesgo-pais-cae-por-debajo-de-los-1000-puntos-y-el-dolar-vuelve-a-bajar-nid27112026/" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
-    
-    <article class="news-card ">
-      <div class="image-wrap"><img src="https://www.infobae.com/resizer/v2/CEUSP3WOIFGIFGK6WN4TIDXFUI.jpg?auth=437da82c028147e077b3cf8c55f0cfc5da4b9a91f2f62ae477bfb6d561473777&amp;smart=true&amp;width=350&amp;height=197&amp;quality=85" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></div>
-      <div class="card-content">
-        <p class="meta"><span>Infobae</span> 27.11 · 18:59</p>
-        <h3><a href="https://www.infobae.com/estados-unidos/2026/11/27/quiso-salvar-a-su-hijo-en-una-montana-helada-de-california-resbalo-y-murio-al-caer-150-metros-por-un-barranco/" target="_blank" rel="noopener noreferrer">Quiso salvar a su hijo en una montaña helada de California, resbaló y murió al caer 150 metros por un barranco</a></h3>
-        
-        <a class="read-more" href="https://www.infobae.com/estados-unidos/2026/11/27/quiso-salvar-a-su-hijo-en-una-montana-helada-de-california-resbalo-y-murio-al-caer-150-metros-por-un-barranco/" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
-    
-    <article class="news-card ">
-      <div class="image-wrap"><img src="https://www.clarin.com/img/2026/11/27/XGHHp4PnB_1200x630__1.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></div>
-      <div class="card-content">
-        <p class="meta"><span>Clarín</span> 27.11 · 17:47</p>
-        <h3><a href="https://www.clarin.com/internacional/gareth-s-owen-psiquiatra-britanico-logramos-buen-servicio-salud-mental-capaces-trabajar-duro-interesarnos-personas-debatir-activamente-casos-aplicar-conocimiento-creatividad_0_E62t5Y6Eiu.html" target="_blank" rel="noopener noreferrer">Gareth S. Owen, psiquiatra británico: “Logramos un buen servicio de salud mental cuando somos capaces de trabajar duro, interesarnos por las personas, debatir activamente los casos y aplicar el conocimiento con creatividad”</a></h3>
-        <p class="summary">El profesor, que también es filósofo, ganó el Premio Nayef Al-Rodhan 2026. Cuáles son sus ideas generales sobre el trabajo del psiquiatra.</p>
-        <a class="read-more" href="https://www.clarin.com/internacional/gareth-s-owen-psiquiatra-britanico-logramos-buen-servicio-salud-mental-capaces-trabajar-duro-interesarnos-personas-debatir-activamente-casos-aplicar-conocimiento-creatividad_0_E62t5Y6Eiu.html" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
-    
-    <article class="news-card ">
-      <div class="image-wrap"><img src="https://media.ambito.com/p/eff642dbfff9673fcce98c2b9f837f9d/adjuntos/239/imagenes/042/020/0042020923/dolar-argentina-brasiljpg.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></div>
-      <div class="card-content">
-        <p class="meta"><span>Ámbito</span> 27.11 · 18:26</p>
-        <h3><a href="https://www.ambito.com/finanzas/las-causas-la-fuerte-baja-del-riesgo-pais-cambio-tendencia-o-efecto-brasil-n6350056" target="_blank" rel="noopener noreferrer">Las causas de la fuerte baja del riesgo país: ¿cambio de tendencia o efecto Brasil?</a></h3>
-        <p class="summary">Impulsada por el rally de activos en Brasil tras el giro promercado de Lula y la mejora global, la deuda soberana extiende su recuperación en el cierre de la semana.</p>
-        <a class="read-more" href="https://www.ambito.com/finanzas/las-causas-la-fuerte-baja-del-riesgo-pais-cambio-tendencia-o-efecto-brasil-n6350056" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
-    
-    <article class="news-card ">
-      <div class="image-wrap"><img src="https://www.lanacion.com.ar/resizer/v2/claudio-tapia-presidente-de-la-SQVDFXKZOZAWXOZNE4XSOQSUXU.JPG?auth=5358589e33a17d45d63e0ad83b2995821c0ad08d4cc7778de55ee430ef45b83e&amp;width=302&amp;height=201&amp;quality=70&amp;smart=true" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></div>
-      <div class="card-content">
-        <p class="meta"><span>La Nación</span> 27.11 · 18:59</p>
-        <h3><a href="https://www.lanacion.com.ar/politica/el-fiscal-pollicita-pidio-investigar-una-transferencia-de-la-afa-a-claudio-chiqui-tapia-por-260-nid27112026/" target="_blank" rel="noopener noreferrer">Extraño giro de fondos. La fiscalía pidió investigar una transferencia de la AFA a Chiqui Tapia por $260 millones</a></h3>
-        
-        <a class="read-more" href="https://www.lanacion.com.ar/politica/el-fiscal-pollicita-pidio-investigar-una-transferencia-de-la-afa-a-claudio-chiqui-tapia-por-260-nid27112026/" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
-    
-    <article class="news-card ">
-      <div class="image-wrap"><img src="https://www.infobae.com/resizer/v2/ATGX2HDBG5BQJKHGC2MB76DPEE.png?auth=e51fef799f546dd7806eb85ef09f16800d12e9417fe259d71da498286edd76b6&amp;smart=true&amp;width=350&amp;height=197&amp;quality=85" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></div>
-      <div class="card-content">
-        <p class="meta"><span>Infobae</span> 27.11 · 18:59</p>
-        <h3><a href="https://www.infobae.com/costa-rica/2026/11/27/costa-rica-detiene-a-alias-caballos-empresario-requerido-por-estados-unidos-por-narcotrafico-investigan-posibles-nexos-con-el-cartel-de-sinaloa/" target="_blank" rel="noopener noreferrer">Costa Rica detiene a alias “Caballos”, empresario requerido por Estados Unidos por narcotráfico: investigan posibles nexos con el Cártel de Sinaloa</a></h3>
-        
-        <a class="read-more" href="https://www.infobae.com/costa-rica/2026/11/27/costa-rica-detiene-a-alias-caballos-empresario-requerido-por-estados-unidos-por-narcotrafico-investigan-posibles-nexos-con-el-cartel-de-sinaloa/" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
-    
-    <article class="news-card ">
-      <div class="image-wrap"><img src="https://www.clarin.com/img/2026/11/16/8nqLTwEwA_1200x630__1.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></div>
-      <div class="card-content">
-        <p class="meta"><span>Clarín</span> 27.11 · 17:38</p>
-        <h3><a href="https://www.clarin.com/estados-unidos/reunen-cientos-mirlos-mismo-arbol-significa-comportamiento_0_oqHR8HFjz3.html" target="_blank" rel="noopener noreferrer">Por qué se reúnen cientos de mirlos en un mismo árbol y qué significa ese comportamiento</a></h3>
-        <p class="summary">La aparición de estas agrupaciones puede generar sorpresa en patios, parques y espacios arbolados. Aunque es parte de un comportamiento habitual, su tamaño, composición y permanencia esconden particularidades.</p>
-        <a class="read-more" href="https://www.clarin.com/estados-unidos/reunen-cientos-mirlos-mismo-arbol-significa-comportamiento_0_oqHR8HFjz3.html" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
-    
-    <article class="news-card ">
-      <div class="image-wrap"><img src="https://media.ambito.com/p/43ca1d37a632f6dec20f5081f89e0ff0/adjuntos/239/imagenes/043/657/0043657207/1200x675/2975x1126:2995x1146/mercados-acciones-bolsas-cedear-inversiones-finanzas-vivo-wall-street-cedears-riesgo-pais-merval-dolar.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></div>
-      <div class="card-content">
-        <p class="meta"><span>Ámbito</span> 27.11 · 18:17</p>
-        <h3><a href="https://www.ambito.com/finanzas/el-dolar-mayorista-encadena-una-nueva-semana-al-alza-mientras-la-brecha-contra-el-ccl-sigue-presion-n6349946" target="_blank" rel="noopener noreferrer">Dólar oficial trepó otros $25 en la semana, pero CCL bajó ante intervención oficial: brecha perforó el 10%</a></h3>
-        <p class="summary">La demanda de cobertura y la incertidumbre sobre los compromisos de deuda presionan al tipo de cambio oficial. Los financieros, por su parte, cerraron a la baja y la brecha cedió tras presuntas intervenciones oficiales.</p>
-        <a class="read-more" href="https://www.ambito.com/finanzas/el-dolar-mayorista-encadena-una-nueva-semana-al-alza-mientras-la-brecha-contra-el-ccl-sigue-presion-n6349946" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
+      <div class="empty-panel"><b>SEÑAL INTERRUMPIDA</b><p>No llegaron noticias de esta categoría en la última actualización.</p></div>
     
   </div>
 </section>
@@ -255,35 +117,7 @@
   </div>
   <div class="news-grid">
     
-    <article class="news-card featured">
-      
-      <div class="card-content">
-        <p class="meta"><span>Ámbito Finanzas</span> 27.11 · 18:50</p>
-        <h3><a href="https://www.ambito.com/finanzas/wall-street-adelanta-un-fuerte-rebote-las-tecnologicas-el-feriado-accion-gracias-n6349926" target="_blank" rel="noopener noreferrer">Wall Street avanzó fuerte gracias al rebote tecnológico del Black Friday y los mercados a puro festejo</a></h3>
-        <p class="summary">En una sesión corta, los índices de referencia de la bolsa de Nueva York repuntaron con fuerza, liderados por el Nasdaq Composite, reflejando las ganancias generalizadas en Asia y Europa.</p>
-        <a class="read-more" href="https://www.ambito.com/finanzas/wall-street-adelanta-un-fuerte-rebote-las-tecnologicas-el-feriado-accion-gracias-n6349926" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
-    
-    <article class="news-card ">
-      
-      <div class="card-content">
-        <p class="meta"><span>Ámbito Finanzas</span> 27.11 · 18:18</p>
-        <h3><a href="https://www.ambito.com/finanzas/hackeo-binance-revelan-como-funciona-el-circuito-blanquear-las-cripto-robadas-n6350107" target="_blank" rel="noopener noreferrer">Hackeo a Binance: revelan cómo funciona el circuito para blanquear las cripto robadas</a></h3>
-        <p class="summary">El uso de servicios de privacidad complica a las autoridades el rastreo y la recuperación de los fondos. Solo por THORChain pasaron más de u$s 600 millones, de acuerdo con analistas de blockchain. Los detalles, en la nota.</p>
-        <a class="read-more" href="https://www.ambito.com/finanzas/hackeo-binance-revelan-como-funciona-el-circuito-blanquear-las-cripto-robadas-n6350107" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
-    
-    <article class="news-card ">
-      
-      <div class="card-content">
-        <p class="meta"><span>Ámbito Finanzas</span> 27.11 · 18:05</p>
-        <h3><a href="https://www.ambito.com/finanzas/cuales-son-las-cinco-acciones-que-mas-dividendos-le-pagan-warren-buffett-n6350113" target="_blank" rel="noopener noreferrer">Cuáles son las cinco acciones que más dividendos le pagan a Warren Buffett</a></h3>
-        <p class="summary">La empresa de Warren Buffett no reparte dividendos entre sus accionistas, pero sí obtiene ingresos por los pagos que recibe de las acciones en las que invierte.</p>
-        <a class="read-more" href="https://www.ambito.com/finanzas/cuales-son-las-cinco-acciones-que-mas-dividendos-le-pagan-warren-buffett-n6350113" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
+      <div class="empty-panel"><b>SEÑAL INTERRUMPIDA</b><p>No llegaron noticias de esta categoría en la última actualización.</p></div>
     
   </div>
 </section>
@@ -295,109 +129,12 @@
   </div>
   <div class="news-grid">
     
-    <article class="news-card featured">
-      
-      <div class="card-content">
-        <p class="meta"><span>OpenAI</span> 24.11 · 13:00</p>
-        <h3><a href="https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities" target="_blank" rel="noopener noreferrer">GPT-6 models demonstrate intrinsic protein-design capabilities</a></h3>
-        <p class="summary">GPT-6 models design protein structures and sequences using reasoning and code. Lab tests found evidence of binding across five targets.</p>
-        <a class="read-more" href="https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
-    
-    <article class="news-card ">
-      
-      <div class="card-content">
-        <p class="meta"><span>MIT Technology Review AI</span> 25.11 · 10:00</p>
-        <h3><a href="https://www.technologyreview.com/2026/11/25/1149702/ai-is-straining-americas-open-records-systems/" target="_blank" rel="noopener noreferrer">AI is straining America’s open records systems</a></h3>
-        <p class="summary">In Panton, Vermont, population 660, town clerk Kyle Rowe did it all. He crafted budgets, paid vendors, handled property tax disputes, and served as the town’s zoning supervisor and presiding elections officer. During morning office hours at</p>
-        <a class="read-more" href="https://www.technologyreview.com/2026/11/25/1149702/ai-is-straining-americas-open-records-systems/" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
-    
-    <article class="news-card ">
-      
-      <div class="card-content">
-        <p class="meta"><span>OpenAI</span> 24.11 · 11:00</p>
-        <h3><a href="https://openai.com/index/searching-for-distant-planets-with-astra" target="_blank" rel="noopener noreferrer">Searching for distant planets with Astra</a></h3>
-        <p class="summary">See how two amateur astronomers used Codex and Astra to find potential exoplanets in public data from NASA’s Kepler and TESS space telescopes.</p>
-        <a class="read-more" href="https://openai.com/index/searching-for-distant-planets-with-astra" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
-    
-    <article class="news-card ">
-      
-      <div class="card-content">
-        <p class="meta"><span>MIT Technology Review AI</span> 23.11 · 17:36</p>
-        <h3><a href="https://www.technologyreview.com/2026/11/23/1149569/a-legendary-philosopher-isnt-buying-anthropics-consciousness-argument/" target="_blank" rel="noopener noreferrer">A legendary philosopher isn’t buying Anthropic’s consciousness argument</a></h3>
-        <p class="summary">This story originally appeared in The Algorithm, our weekly newsletter on AI. To get stories like this in your inbox first, sign up here. Before going public last week, Anthropic named the possibility that AI could be conscious or sentient </p>
-        <a class="read-more" href="https://www.technologyreview.com/2026/11/23/1149569/a-legendary-philosopher-isnt-buying-anthropics-consciousness-argument/" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
-    
-    <article class="news-card ">
-      
-      <div class="card-content">
-        <p class="meta"><span>OpenAI</span> 24.11 · 00:00</p>
-        <h3><a href="https://openai.com/business/customer-stories/intentful-dots" target="_blank" rel="noopener noreferrer">How Intentful uses dots to make more time for growth</a></h3>
-        <p class="summary">Marina Petrova’s dot Aria helps research websites and build proposals, while proactively flagging messages and resolving issues.</p>
-        <a class="read-more" href="https://openai.com/business/customer-stories/intentful-dots" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
-    
-    <article class="news-card ">
-      
-      <div class="card-content">
-        <p class="meta"><span>MIT Technology Review AI</span> 20.11 · 18:15</p>
-        <h3><a href="https://www.technologyreview.com/2026/11/20/1149399/the-most-misunderstood-graph-in-ai-just-got-a-major-update/" target="_blank" rel="noopener noreferrer">The most misunderstood graph in AI just got a major update</a></h3>
-        <p class="summary">A new report from the AI evaluation nonprofit METR finds that some AI capabilities are continuing to improve along an exponential trajectory—but it also indicates that models aren’t quite as good at tasks that require judgment as they are a</p>
-        <a class="read-more" href="https://www.technologyreview.com/2026/11/20/1149399/the-most-misunderstood-graph-in-ai-just-got-a-major-update/" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
-    
-    <article class="news-card ">
-      
-      <div class="card-content">
-        <p class="meta"><span>OpenAI</span> 24.11 · 00:00</p>
-        <h3><a href="https://openai.com/business/customer-stories/ifood" target="_blank" rel="noopener noreferrer">How iFood scales coding agents across 15,000 repositories</a></h3>
-        
-        <a class="read-more" href="https://openai.com/business/customer-stories/ifood" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
-    
-    <article class="news-card ">
-      
-      <div class="card-content">
-        <p class="meta"><span>MIT Technology Review AI</span> 18.11 · 14:42</p>
-        <h3><a href="https://www.technologyreview.com/2026/11/18/1148650/ai-hype-index-ai-is-everywhere/" target="_blank" rel="noopener noreferrer">The AI Hype Index: AI is everywhere</a></h3>
-        <p class="summary">Like a nasty rash, AI seems to spread everywhere. Google crams AI Overviews down your throat even though it costs the company billions of dollars in lost ad revenue. Leave your apartment, and you might pass two people heaving an AI-powered </p>
-        <a class="read-more" href="https://www.technologyreview.com/2026/11/18/1148650/ai-hype-index-ai-is-everywhere/" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
-    
-    <article class="news-card ">
-      
-      <div class="card-content">
-        <p class="meta"><span>OpenAI</span> 24.11 · 00:00</p>
-        <h3><a href="https://openai.com/business/customer-stories/clay-plugins-openai" target="_blank" rel="noopener noreferrer">Clay helps sales teams win with Codex and ChatGPT</a></h3>
-        <p class="summary">ChatGPT and Codex integrations help Clay’s users research deals and turn data into go-to-market plays, with GPT-6 models handling the reasoning.</p>
-        <a class="read-more" href="https://openai.com/business/customer-stories/clay-plugins-openai" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
-    
-    <article class="news-card ">
-      
-      <div class="card-content">
-        <p class="meta"><span>MIT Technology Review AI</span> 18.11 · 10:20</p>
-        <h3><a href="https://www.technologyreview.com/2026/11/18/1148816/smell-startup-osmo-ai-nose-good-as-humans/" target="_blank" rel="noopener noreferrer">This smell startup says its AI nose is as good as a human’s</a></h3>
-        <p class="summary">In a lab near Newark Airport in New Jersey, a team of around 30 experienced human sniffers are slowly working their way through every odor on Earth. Their careful notes—“nutty,” “peachy,” “marine”—are cross-referenced with a chemical analys</p>
-        <a class="read-more" href="https://www.technologyreview.com/2026/11/18/1148816/smell-startup-osmo-ai-nose-good-as-humans/" target="_blank" rel="noopener noreferrer">LEER FUENTE <span>↗</span></a>
-      </div>
-    </article>
+      <div class="empty-panel"><b>SEÑAL INTERRUMPIDA</b><p>No llegaron noticias de esta categoría en la última actualización.</p></div>
     
   </div>
 </section>
 
+</div>
 </div>
 </main>
   <footer>

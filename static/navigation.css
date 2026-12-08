@@ -37,3 +37,10 @@
     scroll-margin-top: 66px;
   }
 }
+
+#refresh-now { margin-top: 12px; }
+#refresh-now:disabled { opacity: .55; cursor: wait; }
+#refresh-now:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; }
+#refresh-message { min-height: 2.8em; max-width: 42ch; line-height: 1.5; }
+
+.header-weather[hidden] { display: none; }

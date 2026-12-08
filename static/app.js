@@ -76,6 +76,8 @@
       if (!weatherResponse.ok) throw new Error(`HTTP ${weatherResponse.status}`);
 
       const { current } = await weatherResponse.json();
+      headerWeather.hidden = false;
+      headerWeather.dataset.local = 'true';
       headerWeather.setAttribute('aria-label', `Clima en ${location}`);
       headerWeather.querySelector('.header-weather-icon').textContent = weatherIcon(current.weather_code);
       headerWeather.querySelector('strong').textContent = `${Math.round(current.temperature_2m)}°`;
