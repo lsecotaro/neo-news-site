@@ -23,16 +23,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="static/style.css?v=c2cd551873e1">
-  <link rel="stylesheet" href="static/navigation.css?v=c2cd551873e1">
-  <link rel="stylesheet" href="static/weather.css?v=c2cd551873e1">
-  <link rel="stylesheet" href="static/boca.css?v=c2cd551873e1">
-  <link rel="stylesheet" href="static/brand-icons.css?v=c2cd551873e1">
-  <script src="static/app.js?v=c2cd551873e1" defer></script>
-  <script src="static/dashboard.js?v=c2cd551873e1" defer></script>
+  <link rel="stylesheet" href="static/matrix-tokens.css?v=30be265f15c9">
+  <link rel="stylesheet" href="static/style.css?v=30be265f15c9">
+  <link rel="stylesheet" href="static/navigation.css?v=30be265f15c9">
+  <link rel="stylesheet" href="static/brand-icons.css?v=30be265f15c9">
+  <script src="static/app.js?v=30be265f15c9" defer></script>
+  <script src="static/dashboard.js?v=30be265f15c9" defer></script>
 </head>
 <body>
-  <div class="matrix-rain" aria-hidden="true"></div>
+  <a class="skip-link" href="#news-categories">Saltar a las noticias</a>
   <header class="site-header">
     <div class="header-main">
       <a class="brand" href="#top" aria-label="Neo News, inicio">
@@ -47,99 +46,50 @@
       </div>
       <time class="header-date" id="header-date"></time>
     </div>
-    <nav class="nav-actions" aria-label="Navegación principal">
-      <a href="#top">PORTADA</a>
-      <a href="#argentina">ARGENTINA</a>
-      <a href="#finanzas">FINANZAS</a>
-      <a href="#ia">IA</a>
-    </nav>
+
   </header>
-  <main id="top">
-<section class="hero">
-  <div>
-    <p class="kicker"><span class="pulse"></span> SISTEMA EN LÍNEA</p>
-    <h1>La señal detrás<br><em>del ruido.</em></h1>
-    <p class="hero-copy">Argentina, mercados e inteligencia artificial. Una lectura limpia, directa y sin algoritmos decidiendo por vos.</p>
-  </div>
-  <div class="terminal-card">
-    <div class="terminal-top"><span></span><span></span><span></span><b>neo@news:~</b></div>
-    <div class="terminal-body">
-      <p>&gt; conectando fuentes<span class="blink">_</span></p>
-      <p>&gt; actualizado: <time id="updated-at">—</time></p>
-      <p>&gt; próxima señal: <time id="next-update-at">—</time></p>
-      <p>&gt; estado: <strong id="refresh-state">CONECTANDO</strong></p>
-      <button type="button" id="refresh-now" class="ghost-button">ACTUALIZAR AHORA</button>
-      <p id="refresh-message" role="status" aria-live="polite"></p>
-    </div>
-  </div>
+  <main id="top" class="shell">
+<section class="overview" aria-labelledby="page-title">
+  <p class="eyebrow">TU RADAR DIARIO</p>
+  <h1 id="page-title">Menos ruido. <span>Más contexto.</span></h1>
+  <p class="overview-copy">Argentina, mercados e inteligencia artificial. Directo a las fuentes.</p>
 </section>
-
-<div id="dashboard-content">
-<section class="boca-strip" id="boca-strip" aria-label="Próximo partido y posiciones de Boca Juniors" hidden>
-  <div class="section-label"><span>01</span> BOCA JUNIORS</div>
-  <div class="boca-match">
-    <p>PRÓXIMO PARTIDO</p>
-    <strong id="boca-match-teams"></strong>
-    <span><time id="boca-match-date"></time> · <span id="boca-match-tournament"></span></span>
-  </div>
-  <div class="boca-positions" id="boca-positions" aria-label="Posiciones en torneos"></div>
-  <a class="boca-source" href="https://www.espn.com.ar/futbol/equipo/calendario/_/id/5/boca-juniors" target="_blank" rel="noopener noreferrer">VER FIXTURE ↗</a>
+<section class="status-panel" aria-label="Estado de los datos">
+  <div class="status-summary"><span class="status-dot" aria-hidden="true"></span><strong id="refresh-state">CONECTANDO</strong><span>Actualizado <time id="updated-at">—</time></span><span class="next-signal">Próxima <time id="next-update-at">—</time></span></div>
+  <button type="button" id="refresh-now" class="action-icon" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg><span id="refresh-label">ACTUALIZAR</span></button>
 </section>
-<section class="ticker" aria-label="Cotizaciones del dólar">
-  <div class="section-label"><span>02</span> DÓLAR AHORA</div>
-  <div class="quote-strip" id="quotes">
-    
-      <p class="empty">No se pudo establecer conexión con las cotizaciones.</p>
-    
-  </div>
+<p id="refresh-message" class="refresh-message" role="status" aria-live="polite">Conectando con el tablero. Las noticias aparecerán en unos instantes.</p>
+<details class="system-details" id="system-details">
+  <summary id="sources-summary">Detalles de actualización y fuentes</summary>
+  <p>Actualización automática cada 30 minutos. Las fuentes que fallen conservan sus últimos datos disponibles.</p>
+  <ul id="source-errors"></ul>
+</details>
+<section class="market" aria-labelledby="market-title">
+  <div class="section-heading"><h2 id="market-title" class="eyebrow">DÓLAR / COTIZACIONES</h2><span class="section-note">Compra y venta · ARS</span></div>
+  <div class="quote-strip" id="quotes" aria-busy="true"><p class="empty">Cargando cotizaciones…</p></div>
 </section>
-
-
-
-<div id="news-categories">
-
-<section class="news-section" id="argentina">
-  <div class="section-heading">
-    <div class="section-label"><span>03</span> Radar nacional</div>
-    <h2>Argentina</h2>
+<nav class="category-nav" role="tablist" aria-label="Categorías de noticias">
+  <button type="button" role="tab" id="tab-portada" aria-selected="true" aria-controls="news-categories" tabindex="0" data-category="portada">Portada <span class="tab-count" data-count="portada"></span></button>
+  <button type="button" role="tab" id="tab-argentina" aria-selected="false" aria-controls="news-categories" tabindex="-1" data-category="argentina">Argentina <span class="tab-count" data-count="argentina"></span></button><button type="button" role="tab" id="tab-finanzas" aria-selected="false" aria-controls="news-categories" tabindex="-1" data-category="finanzas">Finanzas <span class="tab-count" data-count="finanzas"></span></button><button type="button" role="tab" id="tab-ia" aria-selected="false" aria-controls="news-categories" tabindex="-1" data-category="ia">IA <span class="tab-count" data-count="ia"></span></button>
+</nav>
+<div class="dashboard-layout" id="dashboard-content">
+  <div id="news-categories" role="tabpanel" aria-labelledby="tab-portada" tabindex="0" aria-busy="true">
+    <div class="loading-panel"><p class="eyebrow">PREPARANDO TU LECTURA</p><div class="skeleton skeleton-title"></div><div class="skeleton"></div><div class="skeleton"></div><p class="empty" id="news-placeholder">Buscando el último tablero guardado…</p></div>
+    <noscript><p class="empty-panel">Activá JavaScript para consultar las noticias del backend.</p></noscript>
   </div>
-  <div class="news-grid">
-    
-      <div class="empty-panel"><b>SEÑAL INTERRUMPIDA</b><p>No llegaron noticias de esta categoría en la última actualización.</p></div>
-    
-  </div>
-</section>
-
-<section class="news-section" id="finanzas">
-  <div class="section-heading">
-    <div class="section-label"><span>04</span> Mercados &amp; economía</div>
-    <h2>Finanzas</h2>
-  </div>
-  <div class="news-grid">
-    
-      <div class="empty-panel"><b>SEÑAL INTERRUMPIDA</b><p>No llegaron noticias de esta categoría en la última actualización.</p></div>
-    
-  </div>
-</section>
-
-<section class="news-section" id="ia">
-  <div class="section-heading">
-    <div class="section-label"><span>05</span> Señal tecnológica</div>
-    <h2>Inteligencia Artificial</h2>
-  </div>
-  <div class="news-grid">
-    
-      <div class="empty-panel"><b>SEÑAL INTERRUMPIDA</b><p>No llegaron noticias de esta categoría en la última actualización.</p></div>
-    
-  </div>
-</section>
-
-</div>
+  <aside class="reading-sidebar" aria-label="Información complementaria">
+    <section class="boca-panel panel" id="boca-strip" aria-label="Próximo partido y posiciones de Boca Juniors" hidden>
+      <h2 class="eyebrow">BOCA / PRÓXIMO PARTIDO</h2>
+      <div class="boca-match"><strong id="boca-match-teams"></strong><span><time id="boca-match-date"></time><span id="boca-match-tournament"></span></span></div>
+      <div class="boca-positions" id="boca-positions" aria-label="Posiciones en torneos"></div>
+      <a class="boca-source" href="https://www.espn.com.ar/futbol/equipo/calendario/_/id/5/boca-juniors" target="_blank" rel="noopener noreferrer">VER FIXTURE <span>↗</span></a>
+    </section>
+    <section class="panel reading-note"><h2 class="eyebrow">UNA LECTURA, TUS FUENTES</h2><p>La portada reúne una selección de cada sección. Elegí una categoría para ver todas sus noticias.</p><span class="reading-label">SIN RANKING PERSONALIZADO</span></section>
+  </aside>
 </div>
 </main>
-  <footer>
-    <span>NEO NEWS // INFORMACIÓN EN TIEMPO REAL</span>
-    <span>Despertá. La señal está ahí.</span>
+  <footer class="shell-footer">
+    <div class="shell-footer-inner"><span>NEO NEWS / LA SEÑAL DETRÁS DEL RUIDO</span><span>Diseñada y creada por <strong>Leo Secotaro.</strong></span></div>
   </footer>
 </body>
 </html>

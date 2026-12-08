@@ -1,46 +1,7 @@
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  background: rgba(3, 8, 5, 0.94);
-}
-
-#top,
-.news-section {
-  scroll-margin-top: 78px;
-}
-
-.schedule-estimate {
-  margin-left: 6px;
-  color: #426348;
-  font: 8px var(--mono);
-  letter-spacing: 0.08em;
-}
-
-:focus-visible {
-  outline: 2px solid var(--green);
-  outline-offset: 4px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-@media (max-width: 620px) {
-  #top,
-  .news-section {
-    scroll-margin-top: 66px;
-  }
-}
-
-#refresh-now { margin-top: 12px; }
-#refresh-now:disabled { opacity: .55; cursor: wait; }
-#refresh-now:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; }
-#refresh-message { min-height: 2.8em; max-width: 42ch; line-height: 1.5; }
-
-.header-weather[hidden] { display: none; }
+.category-nav{position:sticky;top:72px;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:10px 0;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.category-nav button{min-width:0;min-height:42px;border:1px solid transparent;border-radius:var(--mc-radius-sm);background:transparent;color:var(--muted);font:500 11px var(--mono);padding:10px 12px;white-space:nowrap}
+.category-nav button[aria-selected=true]{background:#11281a;border-color:var(--line);color:var(--green)}
+.category-nav button:hover{color:var(--green)}.tab-count{font-size:9px;opacity:.75;margin-left:6px}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}#news-categories:focus-visible{outline-offset:6px}
+@media(max-width:480px){.category-nav{top:64px;gap:3px}.category-nav button{font-size:10px;padding:10px 5px}.tab-count{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
